@@ -26,7 +26,7 @@ jobs:
           name="${TAG#v}"; echo "VERSION_NAME=$name" >> "$GITHUB_ENV"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "Pudu-$name-source.zip" --dir .
           7z x -y "Pudu-$name-source.zip" >/dev/null || python -m zipfile -e "Pudu-$name-source.zip" .
-          test -f pudu-source/pubspec.yaml; grep "^version:" pudu-source/pubspec.yaml
+          if [ ! -f pudu-source/pubspec.yaml ]; then src_dir="$(dirname "$(find . -maxdepth 2 -name pubspec.yaml -print | head -n 1)")"; echo "Detected source dir: $src_dir"; if [ "$src_dir" = "." ]; then mkdir -p pudu-source; for p in ./* ./.[!.]*; do [ -e "$p" ] || continue; case "$p" in ./pudu-source|./Pudu-*-source.zip) ;; *) mv "$p" pudu-source/ ;; esac; done; elif [ -n "$src_dir" ] && [ "$src_dir" != "./pudu-source" ]; then rm -rf pudu-source; mv "$src_dir" pudu-source; fi; fi; test -f pudu-source/pubspec.yaml; grep "^version:" pudu-source/pubspec.yaml
       - name: Fetch submodules
         shell: bash
         working-directory: pudu-source
@@ -103,7 +103,7 @@ jobs:
           name="${TAG#v}"; echo "VERSION_NAME=$name" >> "$GITHUB_ENV"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "Pudu-$name-source.zip" --dir .
           unzip -q "Pudu-$name-source.zip"
-          test -f pudu-source/pubspec.yaml; grep "^version:" pudu-source/pubspec.yaml
+          if [ ! -f pudu-source/pubspec.yaml ]; then src_dir="$(dirname "$(find . -maxdepth 2 -name pubspec.yaml -print | head -n 1)")"; echo "Detected source dir: $src_dir"; if [ "$src_dir" = "." ]; then mkdir -p pudu-source; for p in ./* ./.[!.]*; do [ -e "$p" ] || continue; case "$p" in ./pudu-source|./Pudu-*-source.zip) ;; *) mv "$p" pudu-source/ ;; esac; done; elif [ -n "$src_dir" ] && [ "$src_dir" != "./pudu-source" ]; then rm -rf pudu-source; mv "$src_dir" pudu-source; fi; fi; test -f pudu-source/pubspec.yaml; grep "^version:" pudu-source/pubspec.yaml
       - name: Fetch submodules
         working-directory: pudu-source
         run: |
